@@ -6,9 +6,10 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Game X-O (Tic-Tac-Toe)</title>
 	<style>
+		@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@700&display=swap');
 		body {
-			font-family: Arial, sans-serif;
-			background: #f0f0f0;
+			font-family: 'Quicksand', Arial, sans-serif;
+			background: linear-gradient(135deg, #f8ffae 0%, #43c6ac 100%);
 			display: flex;
 			flex-direction: column;
 			align-items: center;
@@ -17,48 +18,91 @@
 			margin: 0;
 		}
 		h1 {
-			color: #333;
+			color: #fff;
+			text-shadow: 2px 4px 12px #43c6ac, 0 1px 0 #fff;
+			letter-spacing: 2px;
+			font-size: 2.5rem;
+			margin-bottom: 10px;
 		}
 		.board {
 			display: grid;
-			grid-template-columns: repeat(3, 80px);
-			grid-template-rows: repeat(3, 80px);
-			gap: 8px;
-			margin-bottom: 20px;
+			grid-template-columns: repeat(3, 90px);
+			grid-template-rows: repeat(3, 90px);
+			gap: 12px;
+			margin-bottom: 24px;
+			background: rgba(255,255,255,0.25);
+			border-radius: 18px;
+			box-shadow: 0 8px 32px 0 rgba(67,198,172,0.25);
+			padding: 18px;
 		}
 		.cell {
-			width: 80px;
-			height: 80px;
-			background: #fff;
-			border-radius: 10px;
+			width: 90px;
+			height: 90px;
+			background: linear-gradient(135deg, #fff 60%, #f8ffae 100%);
+			border-radius: 16px;
 			display: flex;
 			align-items: center;
 			justify-content: center;
-			font-size: 2.5rem;
+			font-size: 2.8rem;
+			font-weight: bold;
 			cursor: pointer;
-			box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-			transition: background 0.2s;
+			box-shadow: 0 2px 12px rgba(67,198,172,0.10);
+			transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+			border: 2px solid #43c6ac33;
+			color: #43c6ac;
+			position: relative;
 		}
 		.cell:hover {
-			background: #e0e0e0;
+			background: linear-gradient(135deg, #e0ffe0 60%, #f8ffae 100%);
+			transform: scale(1.06);
+			box-shadow: 0 4px 18px rgba(67,198,172,0.18);
+		}
+		.cell.win {
+			background: linear-gradient(135deg, #43c6ac 60%, #f8ffae 100%);
+			color: #fff;
+			box-shadow: 0 0 24px 4px #43c6ac99;
+			animation: winnerPulse 0.7s infinite alternate;
+		}
+		@keyframes winnerPulse {
+			0% { box-shadow: 0 0 24px 4px #43c6ac99; }
+			100% { box-shadow: 0 0 36px 8px #43c6accc; }
 		}
 		.status {
-			font-size: 1.2rem;
-			margin-bottom: 10px;
-			color: #444;
+			font-size: 1.3rem;
+			margin-bottom: 14px;
+			color: #43c6ac;
+			background: #fff8;
+			padding: 8px 24px;
+			border-radius: 8px;
+			box-shadow: 0 2px 8px rgba(67,198,172,0.10);
 		}
 		.reset-btn {
-			padding: 8px 20px;
-			font-size: 1rem;
+			padding: 10px 28px;
+			font-size: 1.1rem;
 			border: none;
-			border-radius: 5px;
-			background: #007bff;
+			border-radius: 8px;
+			background: linear-gradient(90deg, #43c6ac 60%, #f8ffae 100%);
 			color: #fff;
 			cursor: pointer;
-			transition: background 0.2s;
+			font-weight: bold;
+			box-shadow: 0 2px 8px rgba(67,198,172,0.10);
+			transition: background 0.2s, transform 0.1s;
 		}
 		.reset-btn:hover {
-			background: #0056b3;
+			background: linear-gradient(90deg, #43c6ac 80%, #f8ffae 100%);
+			transform: scale(1.04);
+		}
+		@media (max-width: 600px) {
+			.board {
+				grid-template-columns: repeat(3, 60px);
+				grid-template-rows: repeat(3, 60px);
+				padding: 8px;
+			}
+			.cell {
+				width: 60px;
+				height: 60px;
+				font-size: 1.6rem;
+			}
 		}
 	</style>
 </head>
@@ -94,10 +138,16 @@
 			for (let pattern of winPatterns) {
 				const [a, b, c] = pattern;
 				if (boardState[a] && boardState[a] === boardState[b] && boardState[a] === boardState[c]) {
-					return boardState[a];
+					return {winner: boardState[a], pattern};
 				}
 			}
-			return boardState.includes('') ? null : 'draw';
+			return boardState.includes('') ? null : {winner: 'draw'};
+		}
+
+		function highlightWin(pattern) {
+			pattern.forEach(idx => {
+				cells[idx].classList.add('win');
+			});
 		}
 
 		function handleCellClick(e) {
@@ -105,13 +155,16 @@
 			if (!gameActive || boardState[idx]) return;
 			boardState[idx] = currentPlayer;
 			e.target.textContent = currentPlayer;
-			const winner = checkWinner();
-			if (winner) {
+			e.target.style.transform = 'scale(1.15)';
+			setTimeout(() => e.target.style.transform = '', 120);
+			const result = checkWinner();
+			if (result) {
 				gameActive = false;
-				if (winner === 'draw') {
+				if (result.winner === 'draw') {
 					statusDiv.textContent = 'Hòa!';
 				} else {
-					statusDiv.textContent = `Người thắng: ${winner}`;
+					statusDiv.textContent = `🎉 Người thắng: ${result.winner} 🎉`;
+					highlightWin(result.pattern);
 				}
 			} else {
 				currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
@@ -121,7 +174,10 @@
 
 		function resetGame() {
 			boardState = Array(9).fill('');
-			cells.forEach(cell => cell.textContent = '');
+			cells.forEach(cell => {
+				cell.textContent = '';
+				cell.classList.remove('win');
+			});
 			currentPlayer = 'X';
 			gameActive = true;
 			statusDiv.textContent = 'Lượt của X';
